@@ -1,0 +1,41 @@
+@host = http://localhost:5084
+# dotnet user-jwts create --name admin1 --role admin
+@adminToken = PASTE_ADMIN_TOKEN
+
+### Current state
+GET {{host}}/products/7
+
+### Patch: only if quantity is still 12 (test), then change quantity and price
+PATCH {{host}}/products/7
+Content-Type: application/json-patch+json
+Authorization: Bearer {{adminToken}}
+
+[
+  { "op": "test", "path": "/quantity", "value": 12 },
+  { "op": "replace", "path": "/quantity", "value": 9 },
+  { "op": "replace", "path": "/price", "value": 34.9 }
+]
+
+### Run the same request again: the test fails (quantity is now 9) -> 400, nothing saved
+PATCH {{host}}/products/7
+Content-Type: application/json-patch+json
+Authorization: Bearer {{adminToken}}
+
+[
+  { "op": "test", "path": "/quantity", "value": 12 },
+  { "op": "replace", "path": "/quantity", "value": 1 }
+]
+
+### Invalid result: quantity below 0 -> 400 from validating the patched model
+PATCH {{host}}/products/7
+Content-Type: application/json-patch+json
+Authorization: Bearer {{adminToken}}
+
+[ { "op": "replace", "path": "/quantity", "value": -5 } ]
+
+### Refused: copy is not allowed
+PATCH {{host}}/products/7
+Content-Type: application/json-patch+json
+Authorization: Bearer {{adminToken}}
+
+[ { "op": "copy", "from": "/name", "path": "/name" } ]
