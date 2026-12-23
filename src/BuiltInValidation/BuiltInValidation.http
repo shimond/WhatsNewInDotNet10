@@ -1,0 +1,46 @@
+@host = http://localhost:5080
+
+### 1. Valid page (200)
+GET {{host}}/products?page=1&pageSize=10
+X-Tenant-Id: acme
+
+### 1b. Invalid: pageSize too big, header missing (400)
+GET {{host}}/products?page=0&pageSize=500
+
+### 2. Valid product (201)
+POST {{host}}/products
+Content-Type: application/json
+X-Tenant-Id: acme
+
+{ "name": "Monitor Arm", "quantity": 12, "price": 149.90, "sku": "ARM-0003", "supplierEmail": "orders@supplier.com" }
+
+### 2b. Invalid product: every rule fails (400, all errors at once)
+POST {{host}}/products
+Content-Type: application/json
+X-Tenant-Id: acme
+
+{ "name": "", "quantity": -5, "price": 0, "sku": "bad", "supplierEmail": "not-an-email" }
+
+### 3. No attributes (IValidatableObject) - invalid (400)
+PUT {{host}}/products/1
+Content-Type: application/json
+
+{ "name": " ", "quantity": 200000, "price": -1 }
+
+### 4. Custom attribute [FutureDate] - invalid (400)
+POST {{host}}/promotions
+Content-Type: application/json
+
+{ "productId": 1, "discountPercent": 20, "startsAt": "2020-01-01T00:00:00Z" }
+
+### 5. Cross-field rule - To before From (400)
+POST {{host}}/reports/sales
+Content-Type: application/json
+
+{ "from": "2026-12-01", "to": "2026-11-01" }
+
+### 6. Webhook with DisableValidation - accepted even though Sku is missing (202)
+POST {{host}}/webhooks/supplier
+Content-Type: application/json
+
+{ "quantity": -1 }
