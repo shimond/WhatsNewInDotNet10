@@ -1,0 +1,233 @@
+File-based apps lesson checks, 21/12/2026 14:24:42.64 
+
+==================== 1. SDK version (10.0.300 or later is needed for #:include) 
+10.0.403
+10.0.403 [C:\Program Files\dotnet\sdk]
+11.0.100 [C:\Program Files\dotnet\sdk]
+
+==================== 2. What the scripts inherit from the parent folder 
+--- C:\customers\Courses\ASPNET 10\Directory.Build.props 
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>
+--- C:\customers\Courses\ASPNET 10\global.json 
+{
+  "sdk": {
+    "version": "10.0.100",
+    "rollForward": "latestFeature"
+  }
+}
+--- evaluated properties of check-stock.cs 
+{
+  "Properties": {
+    "TargetFramework": "net10.0",
+    "Nullable": "enable",
+    "ImplicitUsings": "enable",
+    "LangVersion": "latest",
+    "PublishAot": "false",
+    "PackAsTool": "true",
+    "OutputType": "Exe"
+  }
+}
+
+==================== 3. A token for tenant acme: dotnet user-jwts create --claim tenant_id=acme 
+user-jwts exit code: 0 
+token created 
+
+==================== 4. Start the Products API (src\EfCore10, in-memory SQLite) on http://localhost:5086 
+API is up (try 23) 
+GET /products without a token: 401
+
+==================== 5. dotnet run seed.cs  (Bearer token from PRODUCTS_TOKEN) 
+201 Practical Granite Chair
+201 Generic Soft Cheese
+201 Practical Fresh Shirt
+201 Tasty Metal Pizza
+201 Gorgeous Wooden Chair
+201 Fantastic Soft Computer
+201 Ergonomic Wooden Sausages
+201 Ergonomic Concrete Shirt
+201 Ergonomic Concrete Fish
+201 Refined Wooden Chair
+201 Incredible Rubber Chair
+201 Handmade Rubber Pizza
+201 Intelligent Cotton Bike
+201 Handmade Granite Mouse
+201 Practical Steel Gloves
+201 Small Plastic Fish
+201 Unbranded Steel Shirt
+201 Small Frozen Ball
+201 Rustic Plastic Shoes
+201 Refined Cotton Computer
+seed.cs exit code: 0 
+
+==================== 6. dotnet run check-stock.cs -- 10 
+LOW  Office Chair                       8
+LOW  Incredible Rubber Chair            5
+LOW  Practical Steel Gloves             0
+3 product(s) under 10
+check-stock.cs exit code: 1 (1 = low stock found) 
+
+==================== 7. Build once, run many: dotnet build check-stock.cs, then dotnet run check-stock.cs --no-build 
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  check-stock.cs -> C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\check-stock-302ec28ea55a1de16a37f59a4e41c4f4e797886076141b89cd55a0159c0d1ffa\bin\debug\check-stock.dll
+build exit code: 0 
+LOW  Office Chair                       8
+LOW  Incredible Rubber Chair            5
+LOW  Practical Steel Gloves             0
+3 product(s) under 10
+run --no-build exit code: 1 
+
+==================== 8. dotnet run --file check-stock.cs -- 5 
+LOW  Practical Steel Gloves             0
+1 product(s) under 5
+exit code: 1 
+
+==================== 9. Code from stdin: echo ... piped into dotnet run - 
+hello from stdin
+exit code: 0 
+
+==================== 10. #:include shared/Format.cs (video\filebased-work\include-demo) 
+Desk Lamp: 3 left
+exit code: 0 
+
+==================== 11. health.cs: one-file Minimal API, health.run.json + appsettings.json 
+{"status":"ok","service":"products-mock","at":"2026-12-21T12:27:12.1403327+00:00"} 
+
+==================== 12. dotnet project convert on a copy of seed.cs (video\filebased-work\convert-demo) 
+convert exit code: 0 
+--- files: 
+C:\customers\Courses\ASPNET 10\video\filebased-work\convert-demo\seed
+C:\customers\Courses\ASPNET 10\video\filebased-work\convert-demo\seed.cs
+C:\customers\Courses\ASPNET 10\video\filebased-work\convert-demo\seed\seed.cs
+C:\customers\Courses\ASPNET 10\video\filebased-work\convert-demo\seed\seed.csproj
+--- seed\seed.csproj 
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PackAsTool>true</PackAsTool>
+    <UserSecretsId>seed-50fee3b3e018615feb243f966a1253714a5c2412ebf483e972e9bf43e57813a4</UserSecretsId>
+    <PublishAot>false</PublishAot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Bogus" Version="35.6.5" />
+  </ItemGroup>
+
+</Project>
+
+==================== 13. dotnet publish: default (native AOT) vs PublishAot=false (video\filebased-work\publish-demo) 
+--- a) health-default.cs: anonymous type, no PublishAot line (the default) 
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,102): error CS1001: Identifier expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,113): error CS1002: ; expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,155): error CS1002: ; expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,155): error CS1001: Identifier expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,186): error CS1002: ; expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,186): error CS1001: Identifier expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,212): error CS1002: ; expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,212): error CS1525: Invalid expression term '>'
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,98): error CS1001: Identifier expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,109): error CS1003: Syntax error, ',' expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,137): error CS1003: Syntax error, ',' expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,167): error CS1003: Syntax error, ',' expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,206): error CS1003: Syntax error, ',' expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,212): error CS1525: Invalid expression term ')'
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,214): error CS1003: Syntax error, ',' expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,217): error CS1003: Syntax error, ',' expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,102): error CS1001: Identifier expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,113): error CS1003: Syntax error, ',' expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,141): error CS1003: Syntax error, ',' expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,171): error CS1003: Syntax error, ',' expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,210): error CS1003: Syntax error, ',' expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,216): error CS1525: Invalid expression term ')'
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,218): error CS1003: Syntax error, ',' expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,221): error CS1003: Syntax error, ',' expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,45): error CS0119: 'Ok' is a type, which is not valid in the given context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,103): error CS0103: The name 'anonymous' does not exist in the current context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,155): error CS0432: Alias '' not found
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,180): error CS0128: A local variable or function named 'global' is already defined in this scope
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,186): error CS0432: Alias '' not found
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,113): warning CS0164: This label has not been referenced
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,41): error CS0119: 'Ok' is a type, which is not valid in the given context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,99): error CS0103: The name 'anonymous' does not exist in the current context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,115): error CS0119: 'string' is a type, which is not valid in the given context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,137): error CS0103: The name 'Status' does not exist in the current context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,145): error CS0119: 'string' is a type, which is not valid in the given context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,167): error CS0103: The name 'Service' does not exist in the current context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,176): error CS0119: 'DateTimeOffset' is a type, which is not valid in the given context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,206): error CS0103: The name 'At' does not exist in the current context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(81,217): error CS8115: A throw expression is not allowed in this context.
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(97,62): error CS0149: Method name expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(111,34): error CS0149: Method name expected
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,45): error CS0119: 'Ok' is a type, which is not valid in the given context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,103): error CS0103: The name 'anonymous' does not exist in the current context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,119): error CS0119: 'string' is a type, which is not valid in the given context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,141): error CS0103: The name 'Status' does not exist in the current context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,149): error CS0119: 'string' is a type, which is not valid in the given context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,171): error CS0103: The name 'Service' does not exist in the current context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,180): error CS0119: 'DateTimeOffset' is a type, which is not valid in the given context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,210): error CS0103: The name 'At' does not exist in the current context
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(137,221): error CS8115: A throw expression is not allowed in this context.
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(126,40): warning CS8602: Dereference of a possibly null reference.
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(129,107): warning CS8604: Possible null reference argument for parameter 'jsonTypeInfo' in 'Task GeneratedRouteBuilderExtensionsCore.ExecuteReturnAsync(object? obj, HttpContext httpContext, JsonTypeInfo<object?> jsonTypeInfo)'.
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,141): warning CS0168: The variable 'Status' is declared but never used
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,149): warning CS0168: The variable 'global' is declared but never used
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,171): warning CS0168: The variable 'Service' is declared but never used
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,180): warning CS0168: The variable 'global' is declared but never used
+C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-default-cd1c4841ecaba7ec5694193fbfc4944c40c4289267ccebcf6c602e9ae989d79c\obj\release\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs(72,210): warning CS0168: The variable 'At' is declared but never used
+exit code: 1 
+--- b) health.cs: anonymous type, #:property PublishAot=false 
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  health.cs -> C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-6841590f14221fa7e454e230f52d2c8116f106eea3b72e66be9b87cff08359a4\bin\release\health.dll
+  health.cs -> C:\customers\Courses\ASPNET 10\video\filebased-work\publish-demo\artifacts\health\
+exit code: 0 
+--- c) health-aot.cs: record + JsonSerializerContext, native AOT 
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  health-aot.cs -> C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\health-aot-870d5e97cb995a50d08fb5dbb9d44883e6c92c4f259ee5f9678958803ac22ad7\bin\release\health-aot.dll
+  health-aot.cs -> C:\customers\Courses\ASPNET 10\video\filebased-work\publish-demo\artifacts\health-aot\
+exit code: 0 
+--- output folders (an artifacts folder next to the file): 
+health
+health-aot
+--- artifacts\health 
+appsettings.json
+health.deps.json
+health.dll
+health.exe
+health.pdb
+health.runtimeconfig.json
+health.staticwebassets.endpoints.json
+web.config
+--- artifacts\health-aot 
+appsettings.json
+artifacts
+health-aot.exe
+health-aot.pdb
+health-aot.staticwebassets.endpoints.json
+
+==================== 14. dotnet pack check-stock.cs (PackAsTool is true by default) 
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  check-stock.cs -> C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\check-stock-302ec28ea55a1de16a37f59a4e41c4f4e797886076141b89cd55a0159c0d1ffa\bin\release\check-stock.dll
+  check-stock.cs -> C:\Users\Shimon\AppData\Local\Temp\dotnet\runfile\check-stock-302ec28ea55a1de16a37f59a4e41c4f4e797886076141b89cd55a0159c0d1ffa\bin\release\check-stock.dll
+  check-stock.cs -> C:\customers\Courses\ASPNET 10\scripts\artifacts\check-stock\
+  The package check-stock.1.0.0 is missing a readme. Go to https://aka.ms/nuget/authoring-best-practices/readme to learn why package readmes are important.
+  Successfully created package 'C:\customers\Courses\ASPNET 10\video\filebased-work\pack-demo\check-stock.1.0.0.nupkg'.
+exit code: 0 
+check-stock.1.0.0.nupkg
+ 
+Done, 14:27:42.28 
