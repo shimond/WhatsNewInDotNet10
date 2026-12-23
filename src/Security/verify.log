@@ -1,0 +1,41 @@
+Security lesson verification, 2026-12-23 07:10
+
+== Cookie auth: API endpoints answer 401 / 403 (slides 3, 5)
+   PASS  GET /api/products, not signed in: 401
+   POST /login?user=alice -> 200, Set-Cookie: __Host-products=…; path=/; secure; samesite=strict; httponly
+   PASS  cookie name has the __Host- prefix
+   PASS  cookie is httponly
+   PASS  cookie is secure
+   PASS  cookie is samesite=strict
+   PASS  GET /api/products as alice: 200
+   PASS  GET /api/admin/report as alice (not admin): 403
+   PASS  GET /api/admin/report as admin1: 200
+
+== Only JSON endpoints count as API (slide 5)
+   PASS  GET /api/ping (plain text): 302 -> /login-page
+   PASS  GET /api/ping-json (TypedResults.Ok): 401
+   PASS  GET /api/ping-text (.DisableCookieRedirect): 401
+   PASS  GET /api/ping with X-Requested-With: 401
+
+== Restore the redirect for one endpoint (slide 7)
+   PASS  GET /reports/summary (.AllowCookieRedirect): 302 -> /login-page
+
+== Cookie:Domain = dev.localhost (slide 13)
+   Set-Cookie: products-auth; domain=dev.localhost; path=/; secure; samesite=strict; httponly
+   PASS  cookie is written on domain=dev.localhost
+   PASS  a shared cookie does not use the __Host- prefix
+
+== Metrics recorded by ASP.NET Core 10 (slides 8, 9)
+   aspnetcore.authentication.authenticate.duration [result=none]               9
+   aspnetcore.authentication.authenticate.duration [result=success]            3
+   aspnetcore.authentication.challenges                                        6
+   aspnetcore.authentication.forbids                                           1
+   aspnetcore.authentication.sign_ins                                          3
+   aspnetcore.authorization.attempts [result=failure]                          7
+   aspnetcore.authorization.attempts [result=success]                          2
+   PASS  aspnetcore.authentication.sign_ins was recorded
+   PASS  aspnetcore.authentication.challenges was recorded
+   PASS  aspnetcore.authentication.forbids was recorded
+   PASS  aspnetcore.authorization.attempts has failures
+
+ALL PASSED

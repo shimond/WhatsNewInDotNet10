@@ -1,0 +1,40 @@
+# Run with the "https" profile (https://products.dev.localhost:7001)
+# after: dotnet dev-certs https --trust
+@host = https://products.dev.localhost:7001
+
+### Not signed in -> 401 in .NET 10 (no redirect)
+GET {{host}}/api/products
+
+### Plain text endpoint -> still 302 to /login-page (not detected as API)
+GET {{host}}/api/ping
+
+### Returns JSON -> 401
+GET {{host}}/api/ping-json
+
+### Plain text + .DisableCookieRedirect() -> 401
+GET {{host}}/api/ping-text
+
+### .AllowCookieRedirect() -> 302 to /login-page, like .NET 9
+GET {{host}}/reports/summary
+
+### Sign in as alice (the cookie __Host-products is stored by the .http client)
+POST {{host}}/login?user=alice
+
+### Signed in -> 200
+GET {{host}}/api/products
+
+### alice is not an admin -> 403 (watch the forbids count in the console metrics)
+GET {{host}}/api/admin/report
+
+### Sign in as an admin
+POST {{host}}/login?user=admin1
+
+### -> 200
+GET {{host}}/api/admin/report
+
+### Sign out
+POST {{host}}/logout
+
+### Shared cookie: run the "shared-cookie" profile (https://app.dev.localhost:7002, Cookie__Domain=dev.localhost)
+### The Set-Cookie header now says domain=dev.localhost, so admin.dev.localhost gets it too.
+POST https://app.dev.localhost:7002/login?user=alice
