@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+appsettings.Development.json
+*.db
+*.db-shm
+*.db-wal
+artifacts/
+
+# Lesson videos and work files (kept in Google Drive)
+video/
+verify-console.txt

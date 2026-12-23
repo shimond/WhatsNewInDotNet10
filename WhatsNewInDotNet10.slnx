@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+    <File Path="global.json" />
+    <File Path="Directory.Build.props" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/BuiltInValidation/BuiltInValidation.csproj" />
+    <Project Path="src/CSharp14/CSharp14.csproj" />
+    <Project Path="src/EfCore10/EfCore10.csproj" />
+    <Project Path="src/ExceptionHandling/ExceptionHandling.csproj" />
+    <Project Path="src/JsonPatch/JsonPatch.csproj" />
+    <Project Path="src/Security/Security.csproj" />
+    <Project Path="src/ServerSentEvents/ServerSentEvents.csproj" />
+  </Folder>
+  <Folder Name="/scripts/">
+    <File Path="scripts/README.md" />
+    <File Path="scripts/seed.cs" />
+    <File Path="scripts/check-stock.cs" />
+    <File Path="scripts/health.cs" />
+    <File Path="scripts/health-aot.cs" />
+  </Folder>
+  <Folder Name="/samples/upgrade/">
+    <File Path="samples/upgrade/README.md" />
+    <File Path="samples/upgrade/Directory.Packages.props" />
+    <File Path="samples/upgrade/Dockerfile" />
+    <File Path="samples/upgrade/ci.yml" />
+  </Folder>
+</Solution>
