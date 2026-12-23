@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SSE demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 40px; max-width: 900px; }
+  h2 { margin-top: 32px; }
+  pre { background: #1e2130; color: #e6e8ef; padding: 16px; border-radius: 8px; height: 220px; overflow: auto; }
+  input { width: 100%; padding: 8px; font-family: monospace; }
+</style>
+</head>
+<body>
+<h1>Server-Sent Events demo</h1>
+
+<h2>1. The basics: public price ticker</h2>
+<button id="startPrices">Start</button> <button id="stopPrices">Stop</button>
+<pre id="prices"></pre>
+
+<h2>2. Real world: live stock (JWT in the query string, option B)</h2>
+<p>Paste a token from <code>dotnet user-jwts create</code>, then send a PUT from the .http file.</p>
+<input id="token" placeholder="JWT">
+<p><button id="startStock">Connect</button> <button id="stopStock">Disconnect</button></p>
+<pre id="stock"></pre>
+
+<script>
+  const log = (id, text) => {
+    const el = document.getElementById(id);
+    el.textContent += text + '\n';
+    el.scrollTop = el.scrollHeight;
+  };
+
+  // 1. Plain EventSource, no auth
+  let prices;
+  document.getElementById('startPrices').onclick = () => {
+    prices?.close();
+    prices = new EventSource('/prices');
+    prices.addEventListener('price', e => {
+      const p = JSON.parse(e.data);
+      log('prices', `${p.symbol}: ${p.price}`);
+    });
+    prices.onerror = () => log('prices', '(connection lost, retrying…)');
+  };
+  document.getElementById('stopPrices').onclick = () => prices?.close();
+
+  // 2. EventSource can't send headers, so the token goes in the URL (short-lived tokens only!)
+  let stock;
+  document.getElementById('startStock').onclick = () => {
+    stock?.close();
+    const token = encodeURIComponent(document.getElementById('token').value.trim());
+    stock = new EventSource(`/products/stream?access_token=${token}`);
+    stock.addEventListener('stockChanged', e => {
+      const s = JSON.parse(e.data);
+      log('stock', `stockChanged  #${s.productId} ${s.name}: ${s.quantity}`);
+    });
+    stock.addEventListener('productDeleted', e => {
+      const s = JSON.parse(e.data);
+      log('stock', `productDeleted #${s.productId} ${s.name}`);
+    });
+    stock.onopen = () => log('stock', '(connected)');
+    stock.onerror = () => log('stock', '(error: expired or missing token? retrying…)');
+  };
+  document.getElementById('stopStock').onclick = () => stock?.close();
+</script>
+</body>
+</html>

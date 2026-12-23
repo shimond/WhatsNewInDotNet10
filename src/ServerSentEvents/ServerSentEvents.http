@@ -1,0 +1,60 @@
+@host = http://localhost:5081
+
+# Create tokens in this project folder (see README):
+#   dotnet user-jwts create --name admin1 --role admin
+#   dotnet user-jwts create --name alice
+@adminToken = PASTE_ADMIN_TOKEN
+@aliceToken = PASTE_ALICE_TOKEN
+
+### The basics: public price stream (Stop the request to close it)
+GET {{host}}/prices
+Accept: text/event-stream
+
+### Real world: open the stock stream as alice (header = option A)
+GET {{host}}/products/stream
+Accept: text/event-stream
+Authorization: Bearer {{aliceToken}}
+
+### Same stream, token in the query string (option B, what EventSource uses)
+GET {{host}}/products/stream?access_token={{aliceToken}}
+Accept: text/event-stream
+
+### No token -> 401
+GET {{host}}/products/stream
+
+### Admin updates stock -> "stockChanged" on every open stream
+PUT {{host}}/products/1/stock
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{ "quantity": 9 }
+
+### alice is not an admin -> 403
+PUT {{host}}/products/1/stock
+Content-Type: application/json
+Authorization: Bearer {{aliceToken}}
+
+{ "quantity": 3 }
+
+### Invalid quantity -> 400 (built-in validation)
+PUT {{host}}/products/1/stock
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{ "quantity": -1 }
+
+### Delete -> "productDeleted" on the same stream
+DELETE {{host}}/products/3
+Authorization: Bearer {{adminToken}}
+
+### Exercise solution: alice's own order stream
+GET {{host}}/orders/stream
+Accept: text/event-stream
+Authorization: Bearer {{aliceToken}}
+
+### Back office changes alice's order -> only alice gets it
+PUT {{host}}/orders/1001/status
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{ "userId": "alice", "status": "Shipped" }
