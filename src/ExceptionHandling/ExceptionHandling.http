@@ -1,0 +1,19 @@
+@host = http://localhost:5085
+
+### 200
+GET {{host}}/products/1/stock
+
+### 404 ProblemDetails from DomainExceptionHandler
+GET {{host}}/products/99/stock
+
+### 409 Not enough stock
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "productId": 2, "quantity": 10 }
+
+### 500 ProblemDetails (unexpected exception, default handler)
+GET {{host}}/boom
+
+### 404 for an unknown route (UseStatusCodePages)
+GET {{host}}/nothing-here
