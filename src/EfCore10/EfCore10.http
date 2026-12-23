@@ -1,0 +1,39 @@
+@host = http://localhost:5086
+# Create a token (run in src/EfCore10):
+#   dotnet user-jwts create --claim tenant_id=acme --role Admin
+@token = paste-the-token-here
+
+### Products of tenant acme, with supplier (LeftJoin). "Cable Tray" has none.
+GET {{host}}/products
+Authorization: Bearer {{token}}
+
+### Add a product (scripts/seed.cs does this 20 times)
+POST {{host}}/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Standing Desk", "quantity": 4, "price": 1290 }
+
+### Soft delete
+DELETE {{host}}/products/1
+Authorization: Bearer {{token}}
+
+### Recycle bin: deleted products of acme only (named filter ignored: SoftDelete)
+GET {{host}}/admin/products/deleted
+Authorization: Bearer {{token}}
+
+### Bonus: restore product 1
+POST {{host}}/admin/products/1/restore
+Authorization: Bearer {{token}}
+
+### The trap: IgnoreQueryFilters() shows other tenants' data too
+GET {{host}}/admin/products/deleted-unsafe
+Authorization: Bearer {{token}}
+
+### Bulk update: +5% for supplier 2, reset stock
+POST {{host}}/suppliers/2/price-increase?resetStock=true
+Authorization: Bearer {{token}}
+
+### Customers with JSON complex types
+GET {{host}}/customers
+Authorization: Bearer {{token}}

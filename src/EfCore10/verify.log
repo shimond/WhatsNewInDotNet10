@@ -1,0 +1,218 @@
+
+==================== 0. Create the database and seed  (tenant: acme)
+CREATE TABLE "Customers" (
+    "Id" INTEGER NOT NULL CONSTRAINT "PK_Customers" PRIMARY KEY AUTOINCREMENT,
+    "Name" TEXT NOT NULL,
+    "BillingAddress" TEXT NULL,
+    "ShippingAddress" TEXT NOT NULL
+);
+
+
+CREATE TABLE "Products" (
+    "Id" INTEGER NOT NULL CONSTRAINT "PK_Products" PRIMARY KEY AUTOINCREMENT,
+    "TenantId" TEXT NOT NULL,
+    "Name" TEXT NOT NULL,
+    "Quantity" INTEGER NOT NULL,
+    "Price" REAL NOT NULL,
+    "SupplierId" INTEGER NULL,
+    "IsDeleted" INTEGER NOT NULL,
+    "UpdatedAt" TEXT NOT NULL
+);
+
+
+CREATE TABLE "Suppliers" (
+    "Id" INTEGER NOT NULL CONSTRAINT "PK_Suppliers" PRIMARY KEY AUTOINCREMENT,
+    "Name" TEXT NOT NULL
+);
+
+
+
+info: 17/12/2026 18:09:45.742 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (12ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*) FROM "sqlite_master" WHERE "type" = 'table' AND "rootpage" IS NOT NULL;
+info: 17/12/2026 18:09:45.761 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Customers" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Customers" PRIMARY KEY AUTOINCREMENT,
+          "Name" TEXT NOT NULL,
+          "BillingAddress" TEXT NULL,
+          "ShippingAddress" TEXT NOT NULL
+      );
+info: 17/12/2026 18:09:45.761 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Products" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Products" PRIMARY KEY AUTOINCREMENT,
+          "TenantId" TEXT NOT NULL,
+          "Name" TEXT NOT NULL,
+          "Quantity" INTEGER NOT NULL,
+          "Price" REAL NOT NULL,
+          "SupplierId" INTEGER NULL,
+          "IsDeleted" INTEGER NOT NULL,
+          "UpdatedAt" TEXT NOT NULL
+      );
+info: 17/12/2026 18:09:45.761 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Suppliers" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Suppliers" PRIMARY KEY AUTOINCREMENT,
+          "Name" TEXT NOT NULL
+      );
+info: 17/12/2026 18:09:46.030 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT EXISTS (
+          SELECT 1
+          FROM "Products" AS "p")
+info: 17/12/2026 18:09:46.322 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (3ms) [Parameters=[@p0=NULL (Nullable = false), @p1='{"City":"Tel Aviv","Street":"Herzl 10","Zip":"6100000"}' (Nullable = false) (Size = 55), @p2='Dana Levi' (Nullable = false) (Size = 9)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Customers" ("BillingAddress", "ShippingAddress", "Name")
+      VALUES (@p0, @p1, @p2)
+      RETURNING "Id";
+info: 17/12/2026 18:09:46.344 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (2ms) [Parameters=[@p0='False', @p1='Desk Lamp' (Nullable = false) (Size = 9), @p2='39.9', @p3='25', @p4='1' (Nullable = true), @p5='acme' (Nullable = false) (Size = 4), @p6='2026-12-17T16:09:46.1168327Z' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("IsDeleted", "Name", "Price", "Quantity", "SupplierId", "TenantId", "UpdatedAt")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6)
+      RETURNING "Id";
+info: 17/12/2026 18:09:46.346 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@p0='False', @p1='Office Chair' (Nullable = false) (Size = 12), @p2='499', @p3='8', @p4='2' (Nullable = true), @p5='acme' (Nullable = false) (Size = 4), @p6='2026-12-17T16:09:46.1168524Z' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("IsDeleted", "Name", "Price", "Quantity", "SupplierId", "TenantId", "UpdatedAt")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6)
+      RETURNING "Id";
+info: 17/12/2026 18:09:46.346 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@p0='False', @p1='Cable Tray' (Nullable = false) (Size = 10), @p2='19', @p3='40', @p4=NULL (DbType = Int32), @p5='acme' (Nullable = false) (Size = 4), @p6='2026-12-17T16:09:46.1168525Z' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("IsDeleted", "Name", "Price", "Quantity", "SupplierId", "TenantId", "UpdatedAt")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6)
+      RETURNING "Id";
+info: 17/12/2026 18:09:46.346 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@p0='True', @p1='Old Monitor' (Nullable = false) (Size = 11), @p2='120', @p3='0', @p4=NULL (DbType = Int32), @p5='acme' (Nullable = false) (Size = 4), @p6='2026-12-17T16:09:46.1168710Z' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("IsDeleted", "Name", "Price", "Quantity", "SupplierId", "TenantId", "UpdatedAt")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6)
+      RETURNING "Id";
+info: 17/12/2026 18:09:46.347 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@p0='False', @p1='Globex Secret Desk' (Nullable = false) (Size = 18), @p2='900', @p3='3', @p4='2' (Nullable = true), @p5='globex' (Nullable = false) (Size = 6), @p6='2026-12-17T16:09:46.1168712Z' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Products" ("IsDeleted", "Name", "Price", "Quantity", "SupplierId", "TenantId", "UpdatedAt")
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6)
+      RETURNING "Id";
+info: 17/12/2026 18:09:46.347 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@p0='1', @p1='Lumen Ltd' (Nullable = false) (Size = 9)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Suppliers" ("Id", "Name")
+      VALUES (@p0, @p1);
+info: 17/12/2026 18:09:46.347 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@p0='2', @p1='SitWell' (Nullable = false) (Size = 7)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Suppliers" ("Id", "Name")
+      VALUES (@p0, @p1);
+info: 17/12/2026 18:09:46.380 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (3ms) [Parameters=[@p0='{"City":"Jerusalem","Street":"PO Box 7","Zip":"9100001"}' (Nullable = false) (Size = 56), @p1='{"City":"Jerusalem","Street":"Jaffa 5","Zip":"9100000"}' (Nullable = false) (Size = 55), @p2='Yossi Cohen' (Nullable = false) (Size = 11)], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "Customers" ("BillingAddress", "ShippingAddress", "Name")
+      VALUES (@p0, @p1, @p2)
+      RETURNING "Id";
+RESULT: "seeded"
+
+==================== 1. LeftJoin (EF Core 10)  (tenant: acme)
+info: 17/12/2026 18:09:46.596 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@ef_filter__Id='acme' (Size = 4)], CommandType='Text', CommandTimeout='30']
+      SELECT "p"."Name", COALESCE("s"."Name", '[none]') AS "Supplier"
+      FROM "Products" AS "p"
+      LEFT JOIN "Suppliers" AS "s" ON "p"."SupplierId" = "s"."Id"
+      WHERE NOT ("p"."IsDeleted") AND "p"."TenantId" = @ef_filter__Id
+RESULT: [{"Name":"Desk Lamp","Supplier":"Lumen Ltd"},{"Name":"Office Chair","Supplier":"SitWell"},{"Name":"Cable Tray","Supplier":"[none]"}]
+
+==================== 2. Before EF Core 10: GroupJoin + SelectMany + DefaultIfEmpty  (tenant: acme)
+info: 17/12/2026 18:09:46.727 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@ef_filter__Id='acme' (Size = 4)], CommandType='Text', CommandTimeout='30']
+      SELECT "p"."Name", CASE
+          WHEN "s"."Id" IS NULL THEN '[none]'
+          ELSE "s"."Name"
+      END AS "Supplier"
+      FROM "Products" AS "p"
+      LEFT JOIN "Suppliers" AS "s" ON "p"."SupplierId" = "s"."Id"
+      WHERE NOT ("p"."IsDeleted") AND "p"."TenantId" = @ef_filter__Id
+RESULT: [{"Name":"Desk Lamp","Supplier":"Lumen Ltd"},{"Name":"Office Chair","Supplier":"SitWell"},{"Name":"Cable Tray","Supplier":"[none]"}]
+
+==================== 3. RightJoin  (tenant: acme)
+info: 17/12/2026 18:09:46.737 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@ef_filter__Id='acme' (Size = 4)], CommandType='Text', CommandTimeout='30']
+      SELECT COALESCE("p"."Name", '[none]') AS "Product", "s"."Name" AS "Supplier"
+      FROM "Products" AS "p"
+      RIGHT JOIN "Suppliers" AS "s" ON "p"."SupplierId" = "s"."Id"
+      WHERE NOT ("p"."IsDeleted") AND "p"."TenantId" = @ef_filter__Id
+RESULT: [{"Product":"Desk Lamp","Supplier":"Lumen Ltd"},{"Product":"Office Chair","Supplier":"SitWell"}]
+
+==================== 4. Same process, second tenant: is tenant.Id read per DbContext?  (tenant: globex)
+info: 17/12/2026 18:09:46.751 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@ef_filter__Id='globex' (Size = 6)], CommandType='Text', CommandTimeout='30']
+      SELECT "p"."Name", "p"."TenantId"
+      FROM "Products" AS "p"
+      WHERE NOT ("p"."IsDeleted") AND "p"."TenantId" = @ef_filter__Id
+RESULT: [{"Name":"Globex Secret Desk","TenantId":"globex"}]
+
+==================== 5. Recycle bin: IgnoreQueryFilters([Filters.SoftDelete])  (tenant: acme)
+info: 17/12/2026 18:09:46.762 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@ef_filter__Id='acme' (Size = 4)], CommandType='Text', CommandTimeout='30']
+      SELECT "p"."Name", "p"."TenantId"
+      FROM "Products" AS "p"
+      WHERE "p"."TenantId" = @ef_filter__Id AND "p"."IsDeleted"
+RESULT: [{"Name":"Old Monitor","TenantId":"acme"}]
+
+==================== 6. The trap: IgnoreQueryFilters() with no names  (tenant: acme)
+info: 17/12/2026 18:09:46.768 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "p"."Name", "p"."TenantId"
+      FROM "Products" AS "p"
+      WHERE "p"."IsDeleted" OR "p"."TenantId" <> 'acme'
+RESULT: [{"Name":"Old Monitor","TenantId":"acme"},{"Name":"Globex Secret Desk","TenantId":"globex"}]
+
+==================== 7. ExecuteUpdate with a normal lambda (do the filters go into the UPDATE?)  (tenant: acme)
+info: 17/12/2026 18:09:46.798 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (1ms) [Parameters=[@p='0', @ef_filter__Id='acme' (Size = 4)], CommandType='Text', CommandTimeout='30']
+      UPDATE "Products" AS "p"
+      SET "Price" = "p"."Price" * 1.05,
+          "Quantity" = @p
+      WHERE NOT ("p"."IsDeleted") AND "p"."TenantId" = @ef_filter__Id AND "p"."SupplierId" = 2
+RESULT: 1
+
+==================== 8. Raw SQL: no query filters (rows affected includes other tenants)  (tenant: acme)
+info: 17/12/2026 18:09:46.815 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@p0='2'], CommandType='Text', CommandTimeout='30']
+      UPDATE Products SET Price = Price WHERE SupplierId = @p0
+RESULT: 2
+
+==================== 9. Background service: no HttpContext, normal query  (tenant: none, like a background service)
+EXCEPTION: UnauthorizedAccessException: No tenant claim
+
+==================== 10. Background service: IgnoreQueryFilters([Filters.Tenant])  (tenant: none, like a background service)
+info: 17/12/2026 18:09:46.840 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*)
+      FROM "Products" AS "p"
+      WHERE NOT ("p"."IsDeleted")
+RESULT: 4
+
+==================== 11. Parameterized collection: ids.Contains  (tenant: acme)
+info: 17/12/2026 18:09:46.880 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[@ef_filter__Id='acme' (Size = 4), @ids1='1', @ids2='2', @ids3='3'], CommandType='Text', CommandTimeout='30']
+      SELECT "p"."Name"
+      FROM "Products" AS "p"
+      WHERE NOT ("p"."IsDeleted") AND "p"."TenantId" = @ef_filter__Id AND "p"."Id" IN (@ids1, @ids2, @ids3)
+RESULT: ["Desk Lamp","Office Chair","Cable Tray"]
+
+==================== 12. JSON complex type: query inside the JSON, optional BillingAddress  (tenant: acme)
+info: 17/12/2026 18:09:47.010 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "c"."Id", "c"."Name", "c"."BillingAddress", "c"."ShippingAddress"
+      FROM "Customers" AS "c"
+      WHERE "c"."ShippingAddress" ->> 'City' = 'Tel Aviv' OR "c"."BillingAddress" IS NOT NULL
+RESULT: [{"Id":1,"Name":"Dana Levi","ShippingAddress":{"Street":"Herzl 10","City":"Tel Aviv","Zip":"6100000"},"BillingAddress":null},{"Id":2,"Name":"Yossi Cohen","ShippingAddress":{"Street":"Jaffa 5","City":"Jerusalem","Zip":"9100000"},"BillingAddress":{"Street":"PO Box 7","City":"Jerusalem","Zip":"9100001"}}]
+
+==================== 13. ExecuteUpdate on a property inside the JSON column  (tenant: acme)
+info: 17/12/2026 18:09:47.041 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (1ms) [Parameters=[@p='Haifa' (Size = 5)], CommandType='Text', CommandTimeout='30']
+      UPDATE "Customers" AS "c"
+      SET "ShippingAddress" = json_set("c"."ShippingAddress", '$.City', @p)
+      WHERE "c"."Name" = 'Dana Levi'
+RESULT: 1
+
+==================== 14. Read back after the JSON update  (tenant: acme)
+info: 17/12/2026 18:09:47.053 RelationalEventId.CommandExecuted[20101] (Microsoft.EntityFrameworkCore.Database.Command) 
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "c"."Id", "c"."Name", "c"."BillingAddress", "c"."ShippingAddress"
+      FROM "Customers" AS "c"
+RESULT: [{"Id":1,"Name":"Dana Levi","ShippingAddress":{"Street":"Herzl 10","City":"Haifa","Zip":"6100000"},"BillingAddress":null},{"Id":2,"Name":"Yossi Cohen","ShippingAddress":{"Street":"Jaffa 5","City":"Jerusalem","Zip":"9100000"},"BillingAddress":{"Street":"PO Box 7","City":"Jerusalem","Zip":"9100001"}}]
