@@ -1,0 +1,52 @@
+
+==================== field keyword (Product)
+  [OK] Name is trimmed by the setter  ->  'Desk Lamp'
+  [OK] Sku is trimmed and upper-cased  ->  LMP-0001
+  [OK] Blank name rejected  ->  Name is required
+  [OK] Negative price rejected  ->  Price
+  [OK] Rename goes through the setter (Trim runs)  ->  'Desk Lamp Pro'
+
+==================== Extension members on Product (extension block)
+  [OK] IsInStock is a property
+  [OK] PriceWithVat = Price * 1.18  ->  141.60
+  [OK] Classic this-method still works next to the block
+  [OK] Static extension Product.FromCsvLine  ->  Office Chair / CHR-0002 / 349.90
+  [OK] Bad price in CSV rejected (TryParse lambda with out, no types)  ->  Bad price: abc
+  [OK] ApplyDiscount(10) is an extension method  ->  180
+
+==================== Extension properties on ClaimsPrincipal
+  [OK] UserId / TenantId / IsAdmin  ->  alice, acme, admin=True
+  [OK] Missing tenant claim throws  ->  No tenant claim
+
+==================== Extension members on IQueryable<Product> (EF Core + SQLite)
+  [OK] ForTenant("acme").InStock  ->  Desk Lamp
+  SQL:
+    Executed DbCommand (0ms) [Parameters=[@tenantId='?' (Size = 4)], CommandType='Text', CommandTimeout='30']
+    SELECT "p"."Id", "p"."Name", "p"."Price", "p"."PromotionId", "p"."Sku", "p"."Stock", "p"."TenantId"
+    FROM "Products" AS "p"
+    WHERE "p"."TenantId" = @tenantId AND "p"."Stock" > 0
+  [OK] Static extension DateOnly.TodayUtc  ->  2026-12-19
+
+==================== Null-conditional assignment
+  [OK] Assigned when Promotion exists
+  [OK] Skipped when Promotion is null
+  [OK] Right side runs only when the target isn't null  ->  GetBestPercent calls: 1
+  [OK] Compound assignment ?.+=  ->  cart total 100
+
+==================== Lambda modifiers and nameof
+  [OK] (text, out result) lambda without types  ->  parsed 42
+  [OK] nameof(Repository<>) == "Repository"  ->  Repository
+  [OK] nameof(Dictionary<,>) == "Dictionary"
+
+==================== Partial constructor and partial event
+  [OK] Partial ctor + partial event work  ->  Desk Lamp Pro
+
+==================== Minimal API endpoints (JWT bearer)
+  [OK] GET /me without a token -> 401  ->  401
+  [OK] GET /me  ->  {"userId":"alice","tenantId":"acme","isAdmin":true}
+  [OK] GET /products -> only acme, only in stock (X-Tenant header ignored)  ->  [{"id":3,"name":"Desk Lamp","sku":"LMP-0001","price":120,"stock":5,"tenantId":"acme","promotion":null}]
+  [OK] POST /products/999/end-promotion -> 404 (explicit if)  ->  404
+  [OK] POST end-promotion on the lamp -> 200, EndsAt set (?.=)  ->  {"id":3,"name":"Desk Lamp","sku":"LMP-0001","price":120,"stock":5,"tenantId":"acme","promotion":{"id":1,"percent":10,"endsAt":"2026-12-19T22:38:03.6654772+00:00","uses":0}}
+  [OK] POST end-promotion on the chair (no promotion) -> 200, nothing assigned  ->  {"id":1,"name":"Office Chair","sku":"CHR-0002","price":349.9,"stock":0,"tenantId":"acme","promotion":null}
+
+==================== ALL CHECKS PASSED
